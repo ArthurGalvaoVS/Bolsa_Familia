@@ -1,0 +1,8 @@
+relationship 6ada0680-ee2e-cfe4-35f6-57506afaeb83
+	fromColumn: fato_bolsa_familia.UF
+	toColumn: dim_regioes.UF
+
+relationship 4cafc1de-0842-750b-390a-f3946459c0cd
+	fromColumn: dim_regioes.Regiao
+	toColumn: dim_usuarios_rls.regiao_permitida
+

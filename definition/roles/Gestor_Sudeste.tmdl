@@ -1,0 +1,7 @@
+role Gestor_Sudeste
+	modelPermission: read
+
+	tablePermission dim_regioes = [Regiao] == "Sudeste"
+
+	annotation PBI_Id = 5932fae8f13a4137ac0877deea444575
+

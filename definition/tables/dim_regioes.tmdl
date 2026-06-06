@@ -1,0 +1,69 @@
+table dim_regioes
+	lineageTag: 6814a379-1966-41ce-8fbd-4d3f79e3994c
+
+	column Regiao
+		dataType: string
+		lineageTag: aa86826c-1402-442d-9b3c-c8b4f0c9f84b
+		summarizeBy: none
+		sourceColumn: Regiao
+
+		annotation SummarizationSetBy = Automatic
+
+	column UF
+		dataType: string
+		lineageTag: c1f98b44-c73b-4f82-8728-09538c5dc04f
+		summarizeBy: none
+		sourceColumn: UF
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_regioes = m
+		mode: import
+		source =
+				let
+				    Fonte = Table.FromRows(
+				        {
+				            {"Norte", "AC"},
+				            {"Norte", "AM"},
+				            {"Norte", "AP"},
+				            {"Norte", "PA"},
+				            {"Norte", "RO"},
+				            {"Norte", "RR"},
+				            {"Norte", "TO"},
+				            {"Nordeste", "AL"},
+				            {"Nordeste", "BA"},
+				            {"Nordeste", "CE"},
+				            {"Nordeste", "MA"},
+				            {"Nordeste", "PB"},
+				            {"Nordeste", "PE"},
+				            {"Nordeste", "PI"},
+				            {"Nordeste", "RN"},
+				            {"Nordeste", "SE"},
+				            {"Centro-Oeste", "DF"},
+				            {"Centro-Oeste", "GO"},
+				            {"Centro-Oeste", "MS"},
+				            {"Centro-Oeste", "MT"},
+				            {"Sudeste", "ES"},
+				            {"Sudeste", "MG"},
+				            {"Sudeste", "RJ"},
+				            {"Sudeste", "SP"},
+				            {"Sul", "PR"},
+				            {"Sul", "RS"},
+				            {"Sul", "SC"}
+				        },
+				        {"Regiao", "UF"}
+				    ),
+				    TipoAlterado = Table.TransformColumnTypes(
+				        Fonte,
+				        {
+				            {"Regiao", type text},
+				            {"UF", type text}
+				        }
+				    )
+				in
+				    TipoAlterado
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

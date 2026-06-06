@@ -1,0 +1,125 @@
+table fato_bolsa_familia
+	lineageTag: 0b572700-c9ff-466e-b98a-4f55d2f3f0ab
+
+	measure 'Total Repasses' = SUM(fato_bolsa_familia[VALOR PARCELA])
+		lineageTag: b69b5cc5-cbd0-41c1-9216-802646c2898b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Beneficiários' = ```
+			DISTINCTCOUNT(fato_bolsa_familia[NIS FAVORECIDO])
+			
+			```
+		formatString: 0
+		lineageTag: e6ddc3a0-0162-4244-a5f7-5a98d63b59ed
+
+	measure 'Ticket Médio' = ```
+			DIVIDE([Total Repasses], [Total Beneficiários])
+			
+			```
+		lineageTag: 2c2f0f17-38ce-4a53-a6db-ec449a7ffcd8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Municípios' = ```
+			DISTINCTCOUNT(fato_bolsa_familia[CÓDIGO MUNICÍPIO SIAFI])
+			
+			```
+		formatString: 0
+		lineageTag: 7a32f541-4902-4320-bb4e-7b8c6f35733f
+
+	column ANO
+		dataType: string
+		lineageTag: eb2cf960-f88d-42ea-8c4c-404a0f543e0c
+		summarizeBy: none
+		sourceColumn: ANO
+
+		annotation SummarizationSetBy = Automatic
+
+	column MES
+		dataType: string
+		lineageTag: bf996bd2-2f63-4902-8390-cf741678b879
+		summarizeBy: none
+		sourceColumn: MES
+
+		annotation SummarizationSetBy = Automatic
+
+	column UF
+		dataType: string
+		lineageTag: c46a77c3-5f50-47e8-af6f-57a814451ed2
+		summarizeBy: none
+		sourceColumn: UF
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'CÓDIGO MUNICÍPIO SIAFI'
+		dataType: string
+		lineageTag: 88a505ab-4f4b-4093-8fad-4a0ba6960da9
+		summarizeBy: none
+		sourceColumn: CÓDIGO MUNICÍPIO SIAFI
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'NOME MUNICÍPIO'
+		dataType: string
+		lineageTag: 8dcd648a-2dc8-4a07-9b1c-f06fa47d5ccb
+		summarizeBy: none
+		sourceColumn: NOME MUNICÍPIO
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'CPF FAVORECIDO'
+		dataType: string
+		lineageTag: 425c89ca-b15b-43e8-8fe0-6e3ddc7af4fd
+		summarizeBy: none
+		sourceColumn: CPF FAVORECIDO
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'NIS FAVORECIDO'
+		dataType: string
+		lineageTag: 51f2d26a-87fe-4cb3-a50e-2f19391d535a
+		summarizeBy: none
+		sourceColumn: NIS FAVORECIDO
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'NOME FAVORECIDO'
+		dataType: string
+		lineageTag: 5b36c0f7-e87d-4cec-9094-0ad3918f1c0b
+		summarizeBy: none
+		sourceColumn: NOME FAVORECIDO
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'VALOR PARCELA'
+		dataType: double
+		lineageTag: 4f0af97b-cdb4-40ff-b39a-caecda6a2604
+		summarizeBy: sum
+		sourceColumn: VALOR PARCELA
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fato_bolsa_familia = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents("C:\Users\arthu\OneDrive\Documentos\CEUB\Power BI\Excel\amostra_bolsa.csv"),[Delimiter=",", Columns=8, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+				    #"Tipo Alterado com Localidade" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos", {{"VALOR PARCELA", type number}}, "pt-BR"),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Tipo Alterado com Localidade",{{"VALOR PARCELA", type number}}),
+				    #"Personalização Adicionada" = Table.AddColumn(#"Tipo Alterado", "Personalizar", each Number.From(Text.Start([MÊS COMPETÊNCIA], 4))),
+				    #"Colunas Reordenadas" = Table.ReorderColumns(#"Personalização Adicionada",{"Personalizar", "MÊS COMPETÊNCIA", "UF", "CÓDIGO MUNICÍPIO SIAFI", "NOME MUNICÍPIO", "CPF FAVORECIDO", "NIS FAVORECIDO", "NOME FAVORECIDO", "VALOR PARCELA"}),
+				    #"Colunas Renomeadas" = Table.RenameColumns(#"Colunas Reordenadas",{{"Personalizar", "ANO"}}),
+				    #"Personalização Adicionada1" = Table.AddColumn(#"Colunas Renomeadas", "MES", each Number.From(Text.End([MÊS COMPETÊNCIA], 2))),
+				    #"Colunas Reordenadas1" = Table.ReorderColumns(#"Personalização Adicionada1",{"ANO", "MES", "MÊS COMPETÊNCIA", "UF", "CÓDIGO MUNICÍPIO SIAFI", "NOME MUNICÍPIO", "CPF FAVORECIDO", "NIS FAVORECIDO", "NOME FAVORECIDO", "VALOR PARCELA"}),
+				    #"Colunas Removidas" = Table.RemoveColumns(#"Colunas Reordenadas1",{"MÊS COMPETÊNCIA"})
+				in
+				    #"Colunas Removidas"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

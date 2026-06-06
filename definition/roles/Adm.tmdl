@@ -1,0 +1,7 @@
+role Adm
+	modelPermission: read
+
+	tablePermission dim_usuarios_rls
+
+	annotation PBI_Id = 8b399a4c5ef84d41a89a3e3a505cf8da
+
